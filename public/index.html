@@ -1,0 +1,172 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Kienen / Seat Booking</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 16px; }
+    nav { display:flex; gap:8px; }
+    .tabBtn { padding:8px 12px; border:1px solid #ccc; background:#f7f7f7; border-radius:6px; cursor:pointer; }
+    .tabBtn.active { background: #1565c0; color:#fff; border-color:#0d47a1; }
+    .tabPane { margin-top:12px; }
+    #layout { margin-top: 16px; }
+    .seat { width: 48px; height: 32px; margin: 4px; display:inline-block; text-align:center; line-height:32px; border-radius:4px; cursor:pointer; }
+    .free { background:#e0f7fa; }
+    .booked { background:#ffcdd2; cursor:default; }
+    .mine { background:#c8e6c9; cursor:default; }
+    .selected { background:#bbdefb; border:2px solid #1565c0; }
+  </style>
+</head>
+<body>
+  <h1>Kienen / Seat Booking</h1>
+  <div id="headerUser" style="float:right; font-size:0.9em; color:#333; margin-top:-28px;"></div>
+  <nav id="mainTabs" style="margin:12px 0; display:none;">
+    <button class="tabBtn" data-tab="layouts">Layouts</button>
+    <button class="tabBtn" data-tab="admin" style="display:none;">Admin</button>
+    <button class="tabBtn" data-tab="account" style="display:none;">Account</button>
+  </nav>
+
+  <section id="tab-account" class="tabPane">
+    <h3>Account</h3>
+    <div id="authForms">
+      <div id="registerForm">
+        <input id="name" placeholder="Your name" />
+        <input id="email" placeholder="Email (required)" />
+        <button id="registerBtn">Register</button>
+        <span style="margin-left:12px; font-size:0.95em; cursor:pointer; color:#1565c0;" id="showLogin">Already registered? Login</span>
+      </div>
+      <div id="loginForm" style="display:none;">
+        <input id="loginEmail" placeholder="Email (required)" />
+        <button id="loginBtn">Login</button>
+        <span style="margin-left:12px; font-size:0.95em; cursor:pointer; color:#1565c0;" id="showRegister">New user? Register</span>
+      </div>
+    </div>
+    <button id="logoutBtn" style="display:none;">Logout</button>
+    <div id="userInfo"></div>
+    <div style="margin-top:8px">
+      <input id="claimToken" placeholder="Invite token (optional)" />
+      <button id="claimTokenBtn">Claim Invite</button>
+    </div>
+  </section>
+
+  <section id="tab-admin" class="tabPane" style="display:none; margin-top:20px; border-top:1px solid #ccc; padding-top:12px;">
+    <h3>Admin</h3>
+    <div id="adminClaim">
+      <input id="adminSecret" placeholder="Admin secret (or skip if already admin)" />
+      <input id="adminUserId" placeholder="User ID to promote" />
+      <button id="claimAdminBtn">Claim / Promote</button>
+    </div>
+
+    <div id="adminPanel" style="display:none; margin-top:12px;">
+      <button id="refreshAdmin">Refresh bookings</button>
+      <div id="adminBookings"></div>
+
+      <div id="createLayoutSection" style="margin-top:12px;">
+        <h4>Create Layout</h4>
+        <div style="margin-bottom:6px;">
+          <input id="layoutName" placeholder="Layout name" />
+          <input id="rows" placeholder="Rows" type="number" style="width:60px; margin-left:6px;" />
+          <input id="cols" placeholder="Cols" type="number" style="width:60px; margin-left:6px;" />
+          <input id="maxPerUser" placeholder="Max per user (optional)" type="number" style="width:160px; margin-left:6px;" />
+        </div>
+        <div style="margin-bottom:6px; font-size:0.9em; color:#555;">The grid editor will be used to set seat labels and arrange the layout after creating it.</div>
+        <div>
+          <button id="createLayout">Create layout</button>
+          <span id="createError" style="color:darkred; margin-left:8px;"></span>
+        </div>
+      </div>
+
+      <hr />
+      <h4>Layout Editor</h4>
+      <select id="adminLayoutSelect"></select>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+        <input id="editLayoutName" placeholder="Layout name" style="width:320px;" />
+        <input id="editMaxPerUser" placeholder="Max seats per user (optional)" type="number" style="width:180px;" />
+        <button id="deleteLayoutBtn">Delete layout</button>
+      </div>
+      <div>
+        <div id="adminLayoutMsg" style="color:darkred;margin-top:6px"></div>
+      </div>
+      <div style="margin-top:12px;">
+        <h5>Grid Editor</h5>
+        <!-- Open Grid Editor button removed; editor opens on layout selection -->
+        <div id="gridEditor" style="display:none; margin-top:8px; position:relative;">
+          <div id="editorDraftBanner" style="display:none; padding:8px; background:#fff7; border:1px solid #e0e0e0; margin-bottom:8px; border-radius:6px;">
+            <span id="editorDraftMsg">A draft was found for this layout.</span>
+            <button id="restoreDraftBtn" style="margin-left:8px;">Restore draft</button>
+            <button id="ignoreDraftBtn" style="margin-left:6px;">Ignore</button>
+          </div>
+          <div id="editorUnsavedIndicator" style="position:absolute; right:12px; top:6px; color:#b71c1c; font-weight:600; display:none;">Unsaved</div>
+          <div>Rows: <input id="gridRows" type="number" style="width:60px"/> Cols: <input id="gridCols" type="number" style="width:60px"/>
+            <!-- row/col controls removed (moved to advanced UI) -->
+          </div>
+          <div style="margin-top:6px;">
+            <button id="undoBtn">Undo</button>
+            <button id="redoBtn">Redo</button>
+            <button id="previewToggle">Preview: ON</button>
+            <button id="cancelChangesBtn">Cancel Changes</button>
+          </div>
+          <div id="gridCanvas" style="margin-top:8px; display:inline-block;"></div>
+          <div id="keyboardHint" style="position:absolute; right:12px; top:-34px; background:#fff2; padding:6px 10px; border-radius:6px; font-size:0.95em; color:#222; box-shadow:0 2px 6px rgba(0,0,0,0.12);"></div>
+          <div id="groupEditorPanel" style="display:none; margin-top:8px; padding:8px; border:1px solid #ddd; background:#fbfbfb;">
+            <div id="groupEditorTitle"><strong>Group Editor</strong></div>
+            <div id="groupEditorMulti" style="margin-top:6px; display:none;">
+              <label>Group name: <input id="groupNameInput" placeholder="Table 1" style="width:160px;" /></label>
+              <label style="margin-left:8px;">Group #: <input id="groupNumberInput" type="number" placeholder="#" style="width:80px; display:inline-block; vertical-align:middle;"/></label>
+              <label style="margin-left:8px;">Prefix: <input id="labelPrefixInput" placeholder="A" style="width:80px;"/></label>
+              <label style="margin-left:8px;">Start #: <input id="startNumberInput" type="number" value="1" style="width:60px;"/></label>
+              <!-- bounding-box option removed; editor always applies to actual group members -->
+              <div style="margin-top:6px;">
+                <button id="removeGroupBtn">Remove Group</button>
+                <button id="cancelGroupBtn">Close</button>
+                <span id="groupEditorMsg" style="margin-left:8px;color:#666"></span>
+              </div>
+            </div>
+            <div id="groupEditorSingle" style="margin-top:6px; display:none;">
+              <label>Label: <input id="cellLabelInput" placeholder="1" style="width:100px;" /></label>
+              <label style="margin-left:8px;">Group: <span id="cellGroupName" style="font-weight:600"></span></label>
+              <div style="margin-top:6px;">
+                <button id="applyCellBtn">Apply</button>
+                <button id="removeFromGroupBtn">Remove From Group</button>
+                <button id="clearSeatBtn">Remove Seat</button>
+                <button id="cancelCellBtn">Close</button>
+                <span id="cellEditorMsg" style="margin-left:8px;color:#666"></span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:6px;"><button id="saveGridBtn">Save Grid</button></div>
+          <div id="gridMsg" style="color:darkred;margin-top:6px"></div>
+        </div>
+      </div>
+      <hr />
+      <h4>Invite tokens</h4>
+      <div>
+        <button id="createInviteBtn">Create invite</button>
+        <div id="inviteList" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+  <section id="tab-layouts" class="tabPane">
+    <h3>Layouts</h3>
+    <div id="layoutsList"></div>
+    <!-- Layout creation moved to admin panel -->
+  </section>
+
+  <section id="layout">
+    <h3 id="layoutTitle"></h3>
+    <div>
+      <button id="bookSelectedBtn" style="display:none;">Book Selected (0)</button>
+    </div>
+    
+    <div id="seatsGrid"></div>
+  </section>
+
+  <script src="lib/editorHelpers.js"></script>
+  <script src="lib/groupService.js"></script>
+  <script src="lib/previewService.js"></script>
+  <script src="lib/gridRenderer.js"></script>
+  <script src="lib/uiHelpers.js"></script>
+  <script src="app.js"></script>
+  <div id="toastContainer" style="position:fixed;bottom:18px;right:18px;z-index:1200;pointer-events:none"></div>
+</body>
+</html>
