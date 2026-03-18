@@ -5,7 +5,7 @@ const child = require('child_process');
 
 describe('create-test-layout dry-run and missing-config behavior', function(){
   this.timeout(10000);
-  const tmpDb = path.join(__dirname, 'tmp_kienen_dry.db');
+  const tmpDb = path.join(__dirname, 'tmp_venuegrid_dry.db');
   const tmpConfig = path.join(__dirname, 'tmp-test-layouts-dry.json');
   const projectConfig = path.join(__dirname, '..', 'config', 'test-layouts.json');
   const backup = projectConfig + '.bak';
@@ -27,7 +27,7 @@ describe('create-test-layout dry-run and missing-config behavior', function(){
     try { if (fs.existsSync(projectConfig)) fs.copyFileSync(projectConfig, backup); } catch(e) {}
     fs.copyFileSync(tmpConfig, projectConfig);
 
-    const env = Object.assign({}, process.env, { KIENEN_DB_FILE: tmpDb });
+    const env = Object.assign({}, process.env, { VENUEGRID_DB_FILE: tmpDb, KIENEN_DB_FILE: tmpDb });
     const proc = child.spawn(process.execPath, [path.join(__dirname, '..', 'scripts', 'create-test-layout.js'), '--dry-run'], { env });
     let out = '';
     proc.stdout.on('data', d => out += d.toString());

@@ -1,6 +1,6 @@
-# Kienen / Seat Booking (minimal)
+# VenueGrid — Seat Booking & Grid Editor
 
-Simple demo app to register users, create configurable seat layouts, and book seats. Uses Node/Express and SQLite.
+VenueGrid is a minimal app to register users, create configurable seat layouts, and manage bookings with an admin visual grid editor. Uses Node/Express and SQLite.
 
 Setup (PowerShell):
 
@@ -13,7 +13,7 @@ npm start
 Open `http://localhost:3000` in your browser.
 
 Notes:
-- Database file `kienen.db` will be created next to `server.js`.
+- Database file `venuegrid.db` will be created next to `server.js`.
 - Layout creation automatically creates seats numbered from 1 to rows*cols.
 - Booking is optimistic: simultaneous booking attempts will cause HTTP 409 if already booked.
 
@@ -29,7 +29,7 @@ Custom labels
 
 Next improvements you might want:
 - Export printable tickets or PDF.
-- Add admin UI to unbook or set prize tiers (line/full house) for Kienen.
+- Add admin UI to unbook or set prize tiers (line/full house).
 
 Admin setup
 - To allow promoting a user to admin without an existing admin, set the `ADMIN_SECRET` environment variable before starting the server. Example (PowerShell):

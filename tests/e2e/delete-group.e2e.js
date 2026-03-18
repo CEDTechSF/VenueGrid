@@ -63,10 +63,26 @@ describe('E2E delete group', function(){
 
     // navigate to main page (admin UI is part of index) so session and tabs are initialized
     await page.goto('http://localhost:' + serverPort + '/', { waitUntil: 'networkidle0' }).catch(()=>{});
+    // Ensure at least one layout exists for admin tests; if none, create one and reload
+    await page.evaluate(async ()=>{
+      try{
+        const r = await fetch('/api/admin/layouts');
+        const list = await r.json().catch(()=>[]);
+        if (!Array.isArray(list) || list.length === 0) {
+          await fetch('/api/layouts', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'E2E Layout', rows: 2, cols: 2 }) });
+        }
+      }catch(e){}
+    });
+    await page.reload({ waitUntil: 'networkidle0' }).catch(()=>{});
     // select admin layout (first option)
     await page.waitForSelector('#adminLayoutSelect');
-    const layoutVal = await page.$eval('#adminLayoutSelect', s => s.value);
+    let layoutVal = await page.$eval('#adminLayoutSelect', s => s.value);
     console.log('DEBUG: adminLayoutSelect value ->', layoutVal);
+    if (!layoutVal) {
+      // fallback: pick the first option value if present
+      layoutVal = await page.$eval('#adminLayoutSelect', s => (s.options && s.options.length) ? s.options[0].value : '');
+      console.log('DEBUG: adminLayoutSelect fallback first option ->', layoutVal);
+    }
     assert(layoutVal, 'admin layout select should have a value');
     // Ensure a persisted group exists for this layout by calling the admin grid-save API
     await page.evaluate(async (layoutId) => {

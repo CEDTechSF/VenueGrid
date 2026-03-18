@@ -165,7 +165,9 @@
       window._editor.cells = copy; if (typeof window.pushHistory === 'function') window.pushHistory(window._editor.cells); if (typeof window.renderGridEditor === 'function') window.renderGridEditor(); return;
     }
     const copy = (window.cloneCells ? window.cloneCells(window._editor.cells) : JSON.parse(JSON.stringify(window._editor.cells || [])));
-    const key = 'kienen.tableCounter'; const cur = parseInt(localStorage.getItem(key) || '0',10) || 0; const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1); try{ if (nextNum > cur) localStorage.setItem(key, String(nextNum)); }catch(e){}
+    const cur = parseInt(localStorage.getItem('venuegrid.tableCounter') || localStorage.getItem('kienen.tableCounter') || '0',10) || 0;
+    const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1);
+    try{ if (nextNum > cur) { localStorage.setItem('venuegrid.tableCounter', String(nextNum)); localStorage.setItem('kienen.tableCounter', String(nextNum)); } }catch(e){}
     const grp = 'Table_auto_' + Date.now() + '_' + Math.floor(Math.random()*1000);
     try{ window._editor.groupMeta = window._editor.groupMeta || {}; window._editor.groupMeta[grp] = window._editor.groupMeta[grp] || {}; window._editor.groupMeta[grp].base = 'Table'; window._editor.groupMeta[grp].num = nextNum; }catch(e){}
     let counter = 1;

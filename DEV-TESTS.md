@@ -3,8 +3,8 @@ DEV-TESTS — Test guidance for client-side editor
 Group editor readiness
 - The group editor module emits a readiness flag and events to help tests coordinate with client initialization:
   - `window.__KIEN_GROUP_EDITOR_READY === true` — boolean set when the module has finished loading and drained any queued calls.
-  - `kienen:groupEditorReady` — CustomEvent dispatched when the module is ready.
-  - `kienen:groupListPopulated` — CustomEvent dispatched after `renderGroupList()` populates the group list panel.
+  - `venuegrid:groupEditorReady` (alias: `kienen:groupEditorReady`) — CustomEvent dispatched when the module is ready.
+  - `venuegrid:groupListPopulated` (alias: `kienen:groupListPopulated`) — CustomEvent dispatched after `renderGroupList()` populates the group list panel.
 
 Recommended Puppeteer patterns
 - Wait for module readiness (robust against load-order differences):
@@ -15,7 +15,7 @@ Recommended Puppeteer patterns
 
   await page.evaluate(() => new Promise(res => {
     if (window.__KIEN_GROUP_EDITOR_READY) return res();
-    window.addEventListener('kienen:groupEditorReady', () => res());
+    window.addEventListener('venuegrid:groupEditorReady', () => res());
   }));
 
 Prefer calling module APIs for deterministic actions

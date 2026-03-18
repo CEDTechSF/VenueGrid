@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const sqlite3 = require('sqlite3').verbose();
 
-const DB_FILE = process.env.DB_FILE || process.env.KIENEN_DB_FILE || path.join(__dirname, '..', 'data', 'kienen.db');
+const DB_FILE = process.env.DB_FILE || process.env.VENUEGRID_DB_FILE || process.env.KIENEN_DB_FILE || path.join(__dirname, '..', 'data', 'venuegrid.db');
 const configPath = path.join(__dirname, '..', 'config', 'default-admins.json');
 if (!fs.existsSync(configPath)) {
   console.error('default-admins.json not found. Create it with an array of emails.');

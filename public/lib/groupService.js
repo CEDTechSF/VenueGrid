@@ -93,7 +93,9 @@
     const numericId = (function(){ try{ const nIn = document.getElementById('groupNumberInput'); return nIn && nIn.value ? parseInt(nIn.value,10) : null; }catch(e){ return null; } })();
     if (!grp && window._pendingSelection.opts && window._pendingSelection.opts.allowAutoName){
       try{
-        const key = 'kienen.tableCounter'; const cur = parseInt(localStorage.getItem(key) || '0',10) || 0; const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1); try{ if (nextNum > cur) localStorage.setItem(key, String(nextNum)); }catch(e){}
+        const cur = parseInt(localStorage.getItem('venuegrid.tableCounter') || localStorage.getItem('kienen.tableCounter') || '0',10) || 0;
+        const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1);
+        try{ if (nextNum > cur) { localStorage.setItem('venuegrid.tableCounter', String(nextNum)); localStorage.setItem('kienen.tableCounter', String(nextNum)); } }catch(e){}
         // create an internal unique group name (do NOT encode the numeric id into the name)
         const internalName = 'Table_auto_' + Date.now() + '_' + Math.floor(Math.random()*1000);
         grp = internalName;

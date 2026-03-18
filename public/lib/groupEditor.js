@@ -136,7 +136,10 @@
         list.appendChild(row);
       });
       const footer = document.createElement('div'); footer.style.marginTop = '8px'; const refresh = document.createElement('button'); refresh.type='button'; refresh.textContent='Refresh'; refresh.onclick = ()=>{ renderGroupList(); }; footer.appendChild(refresh); panel.appendChild(footer);
-      try{ if (window.dispatchEvent) window.dispatchEvent(new CustomEvent('kienen:groupListPopulated')); }catch(e){}
+      try{ if (window.dispatchEvent) {
+          window.dispatchEvent(new CustomEvent('venuegrid:groupListPopulated'));
+          window.dispatchEvent(new CustomEvent('kienen:groupListPopulated'));
+        } }catch(e){}
     }catch(e){ console.warn('renderGroupList failed', e); }
   }
 
@@ -216,7 +219,9 @@
             removeFrom.style.display = '';
             removeFrom.textContent = 'Create Group';
             removeFrom.onclick = function(){
-              const key = 'kienen.tableCounter'; const cur = parseInt(localStorage.getItem(key) || '0',10) || 0; const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1); try{ if (nextNum > cur) localStorage.setItem(key, String(nextNum)); }catch(e){}
+              const cur = parseInt(localStorage.getItem('venuegrid.tableCounter') || localStorage.getItem('kienen.tableCounter') || '0',10) || 0;
+              const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1);
+              try{ if (nextNum > cur) { localStorage.setItem('venuegrid.tableCounter', String(nextNum)); localStorage.setItem('kienen.tableCounter', String(nextNum)); } }catch(e){}
               const g = 'Table_auto_' + Date.now() + '_' + Math.floor(Math.random()*1000);
               try{ window._editor.groupMeta = window._editor.groupMeta || {}; window._editor.groupMeta[g] = window._editor.groupMeta[g] || {}; window._editor.groupMeta[g].base = 'Table'; window._editor.groupMeta[g].num = nextNum; }catch(e){}
               if (window.groupService && window.groupService.addSeatToGroup) window.groupService.addSeatToGroup(firstIdx, g);
@@ -450,7 +455,10 @@
   }catch(e){}
 
   // signal readiness to tests/other scripts and allow listening for population
-  try{ window.__KIEN_GROUP_EDITOR_READY = true; }catch(e){}
-  try{ window.dispatchEvent && window.dispatchEvent(new CustomEvent('kienen:groupEditorReady')); }catch(e){}
+  try{ window.__KIEN_GROUP_EDITOR_READY = true; window.__VENUEGRID_GROUP_EDITOR_READY = true; }catch(e){}
+  try{ if (window.dispatchEvent) {
+      window.dispatchEvent(new CustomEvent('venuegrid:groupEditorReady'));
+      window.dispatchEvent(new CustomEvent('kienen:groupEditorReady'));
+    } }catch(e){}
 
 })();

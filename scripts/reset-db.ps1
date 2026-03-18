@@ -1,4 +1,4 @@
-# Backup and recreate the development DB (defaults to ./data/kienen.db)
+# Backup and recreate the development DB (defaults to ./data/venuegrid.db)
 # Usage (PowerShell):
 #   ./scripts/reset-db.ps1
 
@@ -6,13 +6,14 @@ $cwd = Split-Path -Parent $MyInvocation.MyCommand.Definition
 Set-Location $cwd
 
 $envDb = $env:DB_FILE
+if (-not $envDb) { $envDb = $env:VENUEGRID_DB_FILE }
 if (-not $envDb) { $envDb = $env:KIENEN_DB_FILE }
-if (-not $envDb) { $dbFile = Join-Path $cwd '..\data\kienen.db' -Resolve } else { $dbFile = Resolve-Path $envDb }
+if (-not $envDb) { $dbFile = Join-Path $cwd '..\data\venuegrid.db' -Resolve } else { $dbFile = Resolve-Path $envDb }
 
 $backupDir = Join-Path $cwd '..\data\backups'
 if (-not (Test-Path $backupDir)) { New-Item -ItemType Directory -Path $backupDir | Out-Null }
 
-$backup = Join-Path $backupDir "kienen.db.bak.$((Get-Date).ToString('yyyyMMddHHmmss'))"
+$backup = Join-Path $backupDir "venuegrid.db.bak.$((Get-Date).ToString('yyyyMMddHHmmss'))"
 
 Write-Host "Backing up existing DB if present: $dbFile -> $backup"
 if (Test-Path $dbFile) {

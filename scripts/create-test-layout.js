@@ -2,7 +2,7 @@ const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const fs = require('fs');
 
-const DB_FILE = process.env.DB_FILE || process.env.KIENEN_DB_FILE || path.join(__dirname, '..', 'data', 'kienen.db');
+const DB_FILE = process.env.DB_FILE || process.env.VENUEGRID_DB_FILE || process.env.KIENEN_DB_FILE || path.join(__dirname, '..', 'data', 'venuegrid.db');
 const CONFIG_PATH = path.join(__dirname, '..', 'config', 'test-layouts.json');
 
 const ROWS = Number(process.env.TEST_LAYOUT_ROWS || 6);

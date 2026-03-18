@@ -347,12 +347,12 @@ function showTab(name){
   if (btn) btn.classList.add('active');
   // persist selected tab so it survives reloads
   if (pane && btn) {
-    try { localStorage.setItem('kienen.selectedTab', name); } catch(e){}
+    try { localStorage.setItem('venuegrid.selectedTab', name); localStorage.setItem('kienen.selectedTab', name); } catch(e){}
   }
 }
 document.querySelectorAll('.tabBtn').forEach(b=> b.onclick = ()=> showTab(b.dataset.tab));
 // default tab
-const _savedTab = (function(){ try{ return localStorage.getItem('kienen.selectedTab'); }catch(e){ return null; } })() || 'layouts';
+const _savedTab = (function(){ try{ return localStorage.getItem('venuegrid.selectedTab') || localStorage.getItem('kienen.selectedTab'); }catch(e){ return null; } })() || 'layouts';
 showTab(_savedTab);
 
 document.getElementById('claimAdminBtn').onclick = async ()=>{
@@ -704,7 +704,8 @@ function pushHistory(newCells){
 try{ if (typeof window !== 'undefined' && typeof window.pushHistory !== 'function') window.pushHistory = pushHistory; }catch(e){}
 
 // Autosave helpers: localStorage draft + optional server push
-const EDITOR_DRAFT_KEY = 'kienen.editor.draft';
+const EDITOR_DRAFT_KEY = 'venuegrid.editor.draft';
+const LEGACY_EDITOR_DRAFT_KEY = 'kienen.editor.draft';
 let _autosaveDirty = false;
 let _autosaveServerEnabled = false; // best-practice: disable server pushes by default
 

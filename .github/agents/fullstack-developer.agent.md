@@ -1,6 +1,6 @@
 ---
 name: fullstack-developer
-description: "Workspace-scoped developer agent for Kienen: full-stack tasks (frontend, backend, DB, tests). Use for multi-step edits, safe refactors, seeding, and E2E stabilization."
+description: "Workspace-scoped developer agent for VenueGrid: full-stack tasks (frontend, backend, DB, tests). Use for multi-step edits, safe refactors, seeding, and E2E stabilization."
 applyTo: "**/*"
 tags: [developer, fullstack, repo-workflow]
 ---

@@ -5,7 +5,7 @@ const sqlite3 = require('sqlite3').verbose();
 
 describe('create-test-layout transaction rollback', function(){
   this.timeout(10000);
-  const tmpDb = path.join(__dirname, 'tmp_kienen_tx.db');
+  const tmpDb = path.join(__dirname, 'tmp_venuegrid_tx.db');
   const tmpConfig = path.join(__dirname, 'tmp-test-layouts-tx.json');
   const projectConfig = path.join(__dirname, '..', 'config', 'test-layouts.json');
   const backup = projectConfig + '.bak';
@@ -46,7 +46,7 @@ describe('create-test-layout transaction rollback', function(){
     // require the script and run
     const createModule = require('../scripts/create-test-layout');
     try {
-      process.env.KIENEN_DB_FILE = tmpDb;
+      process.env.VENUEGRID_DB_FILE = tmpDb; process.env.KIENEN_DB_FILE = tmpDb;
       await createModule.createLayout();
     } finally {
       // restore prototype

@@ -10,7 +10,7 @@ Quick run
 - Open app: http://localhost:3000 (or fallback port shown in server logs)
 
 Data & runtime
-- SQLite DB file: `kienen.db`
+- SQLite DB file: `venuegrid.db`
 - Sessions: `express-session` + `session-file-store` (session files stored in `sessions/`)
 - Logging: Winston logger configured in `src/logger.js` (logs to `logs/server.log`)
 

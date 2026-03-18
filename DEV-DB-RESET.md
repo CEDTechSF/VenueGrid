@@ -5,8 +5,8 @@ This repository includes a helper script to reset the development SQLite databas
 Script: `scripts/reset-db.ps1`
 
 What it does:
-- Backs up any existing `kienen.db` to `kienen.db.bak.YYYYMMDDHHMMSS` in the repo root.
-- Attempts to remove the existing `kienen.db`.
+- Backs up any existing `venuegrid.db` to `venuegrid.db.bak.YYYYMMDDHHMMSS` in the repo root.
+- Attempts to remove the existing `venuegrid.db`.
 - Runs `npm run migrate` to recreate DB schema and apply migrations.
 - Runs `node ./scripts/promote-default-admins.js` if present to seed admin users (optional).
 
@@ -21,8 +21,8 @@ npm start
 ```
 
 Notes:
-- On Windows the script may fail to remove `kienen.db` if another process (e.g. a running server) has the file open. Stop the server before running the script.
-- Always check the created backup file `kienen.db.bak.*` before discarding any data.
+- On Windows the script may fail to remove `venuegrid.db` if another process (e.g. a running server) has the file open. Stop the server before running the script.
+- Always check the created backup file `venuegrid.db.bak.*` before discarding any data.
 - This script is intended for development and test environments only; do not run on production databases.
  
 Seeding test data
@@ -35,7 +35,7 @@ Usage (PowerShell):
 npm run create-test-layout
 
 # or override DB path and create a single layout with env vars
-$env:KIENEN_DB_FILE = "./kienen.db"
+$env:VENUEGRID_DB_FILE = "./venuegrid.db"
 $env:TEST_LAYOUT_NAME = 'Test Layout'
 $env:TEST_LAYOUT_ROWS = '6'
 $env:TEST_LAYOUT_COLS = '8'

@@ -6,7 +6,7 @@ const sqlite3 = require('sqlite3').verbose();
 
 describe('create-test-layout script', function(){
   this.timeout(10000);
-  const tmpDb = path.join(__dirname, 'tmp_kienen.db');
+  const tmpDb = path.join(__dirname, 'tmp_venuegrid.db');
   const tmpConfig = path.join(__dirname, 'tmp-test-layouts.json');
   before(() => {
     try { if (fs.existsSync(tmpDb)) fs.unlinkSync(tmpDb); } catch(e) {}
@@ -34,7 +34,7 @@ describe('create-test-layout script', function(){
       }
     ];
     fs.writeFileSync(tmpConfig, JSON.stringify(cfg, null, 2), 'utf8');
-    const env = Object.assign({}, process.env, { KIENEN_DB_FILE: tmpDb });
+    const env = Object.assign({}, process.env, { VENUEGRID_DB_FILE: tmpDb, KIENEN_DB_FILE: tmpDb });
     // run script with custom config path by temporarily copying
     const origConfig = path.join(__dirname, '..', 'config', 'test-layouts.json');
     const backup = origConfig + '.bak';

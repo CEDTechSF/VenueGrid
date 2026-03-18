@@ -1,8 +1,8 @@
 {
-  "name": "kienen-app",
+  "name": "venuegrid",
   "version": "0.1.0",
   "private": true,
-  "description": "Simple configurable seat booking (Kienen/Bingo) app",
+  "description": "VenueGrid — configurable seat booking and admin grid editor",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

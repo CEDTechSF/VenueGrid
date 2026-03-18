@@ -7,7 +7,7 @@ const FileStore = require('session-file-store')(session);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const DB_FILE = process.env.DB_FILE || process.env.KIENEN_DB_FILE || path.join(__dirname, '..', 'data', 'kienen.db');
+const DB_FILE = process.env.DB_FILE || process.env.VENUEGRID_DB_FILE || process.env.KIENEN_DB_FILE || path.join(__dirname, '..', 'data', 'venuegrid.db');
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
