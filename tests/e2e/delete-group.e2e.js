@@ -10,8 +10,12 @@ describe('E2E delete group', function(){
   let browser = null;
   const serverPort = 3000;
   before(async function(){
-    // start server
-    serverProc = child.spawn(process.execPath, [path.join(__dirname, '..', '..', 'src', 'server.js')], { stdio: 'ignore' });
+    // start server using helper that creates a temporary DB so tests don't hit the main dev DB
+    const startServer = require('../helpers/start-server');
+    const srv = await startServer();
+    serverProc = srv.proc;
+    // ensure we remove DB when tests complete
+    this._e2eServerHandle = srv;
     // wait for server to start (poll /api/layouts) up to 10s
     const http = require('http');
     const maxWait = 10000; const start = Date.now();
@@ -31,7 +35,7 @@ describe('E2E delete group', function(){
   });
   after(async function(){
     try{ if (browser) await browser.close(); }catch(e){}
-    try{ if (serverProc) serverProc.kill(); }catch(e){}
+    try{ if (this._e2eServerHandle && typeof this._e2eServerHandle.stop === 'function') this._e2eServerHandle.stop(); }catch(e){}
   });
 
   it('removes a group from UI after optimistic delete and server confirmation', async function(){
@@ -135,7 +139,7 @@ describe('E2E delete group', function(){
         console.log('DEBUG: canvasInfo ->', canvasInfo);
       }catch(e){}
     // wait for the group editor module to be ready (module load-order can vary)
-    try{ await page.waitForFunction(() => { try{ return window.__KIEN_GROUP_EDITOR_READY === true; }catch(e){ return false; } }, { timeout: 10000 }); }catch(e){}
+    try{ await page.waitForFunction(() => { try{ return window.__VENUEGRID_GROUP_EDITOR_READY === true; }catch(e){ return false; } }, { timeout: 10000 }); }catch(e){}
     // ensure client caches are populated and call the module-render directly (more robust)
     try{
       await page.evaluate(async (layoutId) => {

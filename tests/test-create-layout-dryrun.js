@@ -27,7 +27,7 @@ describe('create-test-layout dry-run and missing-config behavior', function(){
     try { if (fs.existsSync(projectConfig)) fs.copyFileSync(projectConfig, backup); } catch(e) {}
     fs.copyFileSync(tmpConfig, projectConfig);
 
-    const env = Object.assign({}, process.env, { VENUEGRID_DB_FILE: tmpDb, KIENEN_DB_FILE: tmpDb });
+    const env = Object.assign({}, process.env, { VENUEGRID_DB_FILE: tmpDb });
     const proc = child.spawn(process.execPath, [path.join(__dirname, '..', 'scripts', 'create-test-layout.js'), '--dry-run'], { env });
     let out = '';
     proc.stdout.on('data', d => out += d.toString());
@@ -46,7 +46,7 @@ describe('create-test-layout dry-run and missing-config behavior', function(){
   it('exits early when config missing', function(done){
     // backup and remove config
     try { if (fs.existsSync(projectConfig)) fs.copyFileSync(projectConfig, backup); fs.unlinkSync(projectConfig); } catch(e) {}
-    const env = Object.assign({}, process.env, { KIENEN_DB_FILE: tmpDb });
+    const env = Object.assign({}, process.env, { VENUEGRID_DB_FILE: tmpDb });
     const proc = child.spawn(process.execPath, [path.join(__dirname, '..', 'scripts', 'create-test-layout.js')], { env });
     let out = '';
     proc.stdout.on('data', d => out += d.toString());

@@ -5,7 +5,7 @@ VenueGrid is a minimal app to register users, create configurable seat layouts, 
 Setup (PowerShell):
 
 ```powershell
-cd C:\Users\wille\OneDrive\Documenten\Kien
+cd C:\Users\wille\OneDrive\Documenten\VenueGrid
 npm install
 npm start
 ```

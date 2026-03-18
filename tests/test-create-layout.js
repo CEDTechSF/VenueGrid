@@ -34,7 +34,7 @@ describe('create-test-layout script', function(){
       }
     ];
     fs.writeFileSync(tmpConfig, JSON.stringify(cfg, null, 2), 'utf8');
-    const env = Object.assign({}, process.env, { VENUEGRID_DB_FILE: tmpDb, KIENEN_DB_FILE: tmpDb });
+    const env = Object.assign({}, process.env, { VENUEGRID_DB_FILE: tmpDb });
     // run script with custom config path by temporarily copying
     const origConfig = path.join(__dirname, '..', 'config', 'test-layouts.json');
     const backup = origConfig + '.bak';

@@ -7,7 +7,6 @@ Set-Location $cwd
 
 $envDb = $env:DB_FILE
 if (-not $envDb) { $envDb = $env:VENUEGRID_DB_FILE }
-if (-not $envDb) { $envDb = $env:KIENEN_DB_FILE }
 if (-not $envDb) { $dbFile = Join-Path $cwd '..\data\venuegrid.db' -Resolve } else { $dbFile = Resolve-Path $envDb }
 
 $backupDir = Join-Path $cwd '..\data\backups'

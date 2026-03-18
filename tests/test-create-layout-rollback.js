@@ -46,7 +46,7 @@ describe('create-test-layout transaction rollback', function(){
     // require the script and run
     const createModule = require('../scripts/create-test-layout');
     try {
-      process.env.VENUEGRID_DB_FILE = tmpDb; process.env.KIENEN_DB_FILE = tmpDb;
+      process.env.VENUEGRID_DB_FILE = tmpDb;
       await createModule.createLayout();
     } finally {
       // restore prototype

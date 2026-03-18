@@ -1,6 +1,6 @@
 const sqlite3 = require('sqlite3');
 const path = require('path');
-const dbPath = process.env.DB_FILE || process.env.VENUEGRID_DB_FILE || process.env.KIENEN_DB_FILE || path.join(__dirname, '..', 'data', 'venuegrid.db');
+const dbPath = process.env.DB_FILE || process.env.VENUEGRID_DB_FILE || path.join(__dirname, '..', 'data', 'venuegrid.db');
 const db = new sqlite3.Database(dbPath);
 
 db.serialize(() => {

@@ -1,4 +1,4 @@
-Project: Kien (Seat booking app)
+Project: VenueGrid (Seat booking app)
 
 Purpose
 - Web app to register users and book seats on configurable layouts (tables/grids). Includes an admin visual Grid Editor for arranging seats, grouping them (tables), and auto-numbering.

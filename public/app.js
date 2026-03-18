@@ -42,7 +42,7 @@ document.getElementById('loginBtn').onclick = async ()=>{
 
 function updateUIForUser(){
   const userInfo = document.getElementById('userInfo');
-  const headerUser = document.getElementById('headerUser');
+    const headerUser = document.getElementById('headerUser'); 
   const mainTabs = document.getElementById('mainTabs');
   const tabBtns = document.querySelectorAll('.tabBtn');
   const tabAdmin = document.querySelector('.tabBtn[data-tab="admin"]');
@@ -85,7 +85,7 @@ function updateUIForUser(){
 
 async function api(path, opts={}){
   const res = await fetch('/api' + path, opts);
-  if (!res.ok) {
+    if (!res.ok) { 
     const err = await res.json().catch(()=>({error:res.statusText}));
     throw err;
   }
@@ -95,7 +95,7 @@ async function api(path, opts={}){
 async function loadLayouts(){
   try {
     const layouts = await api('/layouts');
-    const container = document.getElementById('layoutsList');
+      const container = document.getElementById('layoutsList'); 
     if (!container) return;
     container.innerHTML = '';
     layouts.forEach(l => {
@@ -113,7 +113,7 @@ async function loadLayouts(){
 
 async function loadLayout(id){
   const data = await api(`/layouts/${id}`);
-  currentLayout = data.layout;
+    currentLayout = data.layout; 
   renderLayoutGrid(data.layout, data.seats);
 }
 
@@ -316,6 +316,10 @@ if (_createLayoutBtn) _createLayoutBtn.onclick = async ()=>{
   }
 };
 
+// Compatibility shim: ensure `window.groupEditor` exists early so callers
+// that run before the module loads can queue calls safely.
+try{ if (typeof window !== 'undefined') { window.groupEditor = window.groupEditor || { _queue: [] }; } }catch(e){}
+
 // initial
 // on load, fetch current session user then load layouts
 async function init(){
@@ -345,14 +349,14 @@ function showTab(name){
   if (pane) pane.style.display = 'block';
   const btn = document.querySelector(`.tabBtn[data-tab="${name}"]`);
   if (btn) btn.classList.add('active');
-  // persist selected tab so it survives reloads
-  if (pane && btn) {
-    try { localStorage.setItem('venuegrid.selectedTab', name); localStorage.setItem('kienen.selectedTab', name); } catch(e){}
-  }
+    // persist selected tab so it survives reloads
+    if (pane && btn) {
+      try { if (window.venueCompat && typeof window.venueCompat.setItem === 'function') window.venueCompat.setItem('selectedTab', name); else { localStorage.setItem('venuegrid.selectedTab', name); } } catch(e){}
+    }
 }
 document.querySelectorAll('.tabBtn').forEach(b=> b.onclick = ()=> showTab(b.dataset.tab));
 // default tab
-const _savedTab = (function(){ try{ return localStorage.getItem('venuegrid.selectedTab') || localStorage.getItem('kienen.selectedTab'); }catch(e){ return null; } })() || 'layouts';
+const _savedTab = (function(){ try{ if (window.venueCompat && typeof window.venueCompat.getItem === 'function') return window.venueCompat.getItem('selectedTab'); return localStorage.getItem('venuegrid.selectedTab'); }catch(e){ return null; } })() || 'layouts';
 showTab(_savedTab);
 
 document.getElementById('claimAdminBtn').onclick = async ()=>{
@@ -704,8 +708,8 @@ function pushHistory(newCells){
 try{ if (typeof window !== 'undefined' && typeof window.pushHistory !== 'function') window.pushHistory = pushHistory; }catch(e){}
 
 // Autosave helpers: localStorage draft + optional server push
-const EDITOR_DRAFT_KEY = 'venuegrid.editor.draft';
-const LEGACY_EDITOR_DRAFT_KEY = 'kienen.editor.draft';
+const EDITOR_DRAFT_KEY = (window.venueCompat && window.venueCompat.prefKey) ? window.venueCompat.prefKey('editor.draft') : 'venuegrid.editor.draft';
+const LEGACY_EDITOR_DRAFT_KEY = (window.venueCompat && window.venueCompat.legacyKey) ? window.venueCompat.legacyKey(EDITOR_DRAFT_KEY) : 'venuegrid.editor.draft';
 let _autosaveDirty = false;
 let _autosaveServerEnabled = false; // best-practice: disable server pushes by default
 
@@ -948,7 +952,10 @@ function applyGroupEditor(){
   const startNum = sIn ? parseInt(sIn.value,10) || 1 : 1;
   if (!grp && _pendingSelection.opts && _pendingSelection.opts.allowAutoName){
     try{
-      const key = 'kienen.tableCounter'; const cur = parseInt(localStorage.getItem(key) || '0',10) || 0; const nextNum = (typeof window.nextTableNumber === 'function') ? window.nextTableNumber() : (cur + 1); grp = 'Table' + nextNum; try{ if (nextNum > cur) localStorage.setItem(key, String(nextNum)); }catch(e){}
+      const cur = parseInt((window.venueCompat && typeof window.venueCompat.getItem === 'function' ? window.venueCompat.getItem('tableCounter') : (localStorage.getItem('venuegrid.tableCounter') || '0')) || '0',10) || 0;
+      const nextNum = (typeof window.nextTableNumber === 'function') ? window.nextTableNumber() : (cur + 1);
+      grp = 'Table' + nextNum;
+      try{ if (nextNum > cur) { if (window.venueCompat && typeof window.venueCompat.setItem === 'function') window.venueCompat.setItem('tableCounter', String(nextNum)); else localStorage.setItem('venuegrid.tableCounter', String(nextNum)); } }catch(e){}
       try{ _editor.groupMeta = _editor.groupMeta || {}; _editor.groupMeta[grp] = _editor.groupMeta[grp] || {}; _editor.groupMeta[grp].base = 'Table'; _editor.groupMeta[grp].num = nextNum; }catch(e){}
     }catch(e){}
   }
@@ -1020,7 +1027,10 @@ function applyGroupChangesImmediate(grp, prefix, startNum, num){
   // auto-name if allowed and no group provided
   if (!g && _pendingSelection.opts && _pendingSelection.opts.allowAutoName){
     try{
-      const key = 'kienen.tableCounter'; const cur = parseInt(localStorage.getItem(key) || '0',10) || 0; const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1); g = 'Table' + nextNum; try{ if (nextNum > cur) localStorage.setItem(key, String(nextNum)); }catch(e){}; _pendingSelection.groupName = g;
+      const cur = parseInt((window.venueCompat && typeof window.venueCompat.getItem === 'function' ? window.venueCompat.getItem('tableCounter') : (localStorage.getItem('venuegrid.tableCounter') || '0')) || '0',10) || 0;
+      const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1);
+      g = 'Table' + nextNum;
+      try{ if (nextNum > cur) { if (window.venueCompat && typeof window.venueCompat.setItem === 'function') window.venueCompat.setItem('tableCounter', String(nextNum)); else localStorage.setItem('venuegrid.tableCounter', String(nextNum)); } }catch(e){}; _pendingSelection.groupName = g;
       try{ _editor.groupMeta = _editor.groupMeta || {}; _editor.groupMeta[g] = _editor.groupMeta[g] || {}; _editor.groupMeta[g].base = 'Table'; _editor.groupMeta[g].num = nextNum; }catch(e){}
     }catch(e){}
   }
@@ -1070,7 +1080,7 @@ function applyGroupChangesImmediate(grp, prefix, startNum, num){
       copy[idx] = { label: lab, group: (g && g.length>0) ? window.buildGroupObject(g) : null };
     }
   _editor.cells = copy; pushHistory(_editor.cells); renderGridEditor();
-  try{ if (g && g.length>0) _editor.groupMeta[g] = _editor.groupMeta[g] || {}; _editor.groupMeta[g].prefix = pref || ''; if (g && numericId && !isNaN(numericId) && numericId>0) { _editor.groupMeta[g].num = numericId; _editor.groupMeta[g].base = _editor.groupMeta[g].base || 'Table'; const key='kienen.tableCounter'; try{ const cur = parseInt(localStorage.getItem(key)||'0',10)||0; if (numericId > cur) localStorage.setItem(key, String(numericId)); }catch(e){} } }catch(e){}
+  try{ if (g && g.length>0) _editor.groupMeta[g] = _editor.groupMeta[g] || {}; _editor.groupMeta[g].prefix = pref || ''; if (g && numericId && !isNaN(numericId) && numericId>0) { _editor.groupMeta[g].num = numericId; _editor.groupMeta[g].base = _editor.groupMeta[g].base || 'Table'; try{ const cur = parseInt((window.venueCompat && typeof window.venueCompat.getItem === 'function' ? window.venueCompat.getItem('tableCounter') : (localStorage.getItem('venuegrid.tableCounter') || '0')) || '0',10)||0; if (numericId > cur) { if (window.venueCompat && typeof window.venueCompat.setItem === 'function') window.venueCompat.setItem('tableCounter', String(numericId)); else localStorage.setItem('venuegrid.tableCounter', String(numericId)); } }catch(e){} } }catch(e){}
     // no bounding-box preference persisted
   
   // clear any preview state used for bounding-box preview

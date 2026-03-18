@@ -93,9 +93,9 @@
     const numericId = (function(){ try{ const nIn = document.getElementById('groupNumberInput'); return nIn && nIn.value ? parseInt(nIn.value,10) : null; }catch(e){ return null; } })();
     if (!grp && window._pendingSelection.opts && window._pendingSelection.opts.allowAutoName){
       try{
-        const cur = parseInt(localStorage.getItem('venuegrid.tableCounter') || localStorage.getItem('kienen.tableCounter') || '0',10) || 0;
+        const cur = parseInt((window.venueCompat && typeof window.venueCompat.getItem === 'function' ? window.venueCompat.getItem('tableCounter') : (localStorage.getItem('venuegrid.tableCounter') || '0')) || '0',10) || 0;
         const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1);
-        try{ if (nextNum > cur) { localStorage.setItem('venuegrid.tableCounter', String(nextNum)); localStorage.setItem('kienen.tableCounter', String(nextNum)); } }catch(e){}
+        try{ if (nextNum > cur) { if (window.venueCompat && typeof window.venueCompat.setItem === 'function') window.venueCompat.setItem('tableCounter', String(nextNum)); else localStorage.setItem('venuegrid.tableCounter', String(nextNum)); } }catch(e){}
         // create an internal unique group name (do NOT encode the numeric id into the name)
         const internalName = 'Table_auto_' + Date.now() + '_' + Math.floor(Math.random()*1000);
         grp = internalName;
@@ -127,7 +127,7 @@
     try{ document.getElementById('groupEditorMsg').textContent = 'Applied.'; }catch(e){}
     try{ window.showToast('Group applied'); }catch(e){}
     // persist numeric id into groupMeta when provided
-    try{ if (grp && grp.length>0) { window._editor.groupMeta = window._editor.groupMeta || {}; window._editor.groupMeta[grp] = window._editor.groupMeta[grp] || {}; window._editor.groupMeta[grp].prefix = prefix || ''; if (numericId && !isNaN(numericId) && numericId>0) { window._editor.groupMeta[grp].num = numericId; window._editor.groupMeta[grp].base = window._editor.groupMeta[grp].base || 'Table'; const key='kienen.tableCounter'; try{ const cur = parseInt(localStorage.getItem(key)||'0',10)||0; if (numericId > cur) localStorage.setItem(key, String(numericId)); }catch(e){} } } }catch(e){}
+    try{ if (grp && grp.length>0) { window._editor.groupMeta = window._editor.groupMeta || {}; window._editor.groupMeta[grp] = window._editor.groupMeta[grp] || {}; window._editor.groupMeta[grp].prefix = prefix || ''; if (numericId && !isNaN(numericId) && numericId>0) { window._editor.groupMeta[grp].num = numericId; window._editor.groupMeta[grp].base = window._editor.groupMeta[grp].base || 'Table'; try{ const cur = parseInt((window.venueCompat && typeof window.venueCompat.getItem === 'function' ? window.venueCompat.getItem('tableCounter') : (localStorage.getItem('venuegrid.tableCounter') || '0')) || '0',10)||0; if (numericId > cur) { if (window.venueCompat && typeof window.venueCompat.setItem === 'function') window.venueCompat.setItem('tableCounter', String(numericId)); else localStorage.setItem('venuegrid.tableCounter', String(numericId)); } }catch(e){} } } }catch(e){}
     // no bounding-box preference persisted
     try{ window.clearPreview(); }catch(e){}
   }
@@ -141,7 +141,9 @@
     const numericId = num ? parseInt(num,10) : null;
     if (!g && window._pendingSelection.opts && window._pendingSelection.opts.allowAutoName){
       try{
-        const key = 'kienen.tableCounter'; const cur = parseInt(localStorage.getItem(key) || '0',10) || 0; const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1); try{ if (nextNum > cur) localStorage.setItem(key, String(nextNum)); }catch(e){}
+        const cur = parseInt((window.venueCompat && typeof window.venueCompat.getItem === 'function' ? window.venueCompat.getItem('tableCounter') : (localStorage.getItem('venuegrid.tableCounter') || '0')) || '0',10) || 0;
+        const nextNum = (typeof window.nextGroupNumber === 'function') ? window.nextGroupNumber() : (cur + 1);
+        try{ if (nextNum > cur) { if (window.venueCompat && typeof window.venueCompat.setItem === 'function') window.venueCompat.setItem('tableCounter', String(nextNum)); else localStorage.setItem('venuegrid.tableCounter', String(nextNum)); } }catch(e){}
         const internalName = 'Table_auto_' + Date.now() + '_' + Math.floor(Math.random()*1000);
         g = internalName; window._pendingSelection.groupName = g;
         try{ window._editor.groupMeta = window._editor.groupMeta || {}; window._editor.groupMeta[g] = window._editor.groupMeta[g] || {}; window._editor.groupMeta[g].base = 'Table'; window._editor.groupMeta[g].num = nextNum; }catch(e){}
@@ -169,7 +171,7 @@
     }
     for (let ti = 0; ti < targetIndices.length; ti++){ const idx = targetIndices[ti]; const lab = (pref && pref.length>0) ? (pref + (startN + ti)) : String(startN + ti); copy[idx] = { label: lab, group: (g && g.length>0) ? window.buildGroupObject(g) : null }; }
     window._editor.cells = copy; window.pushHistory(window._editor.cells); window.renderGridEditor();
-    try{ if (g && g.length>0) window._editor.groupMeta[g] = window._editor.groupMeta[g] || {}; window._editor.groupMeta[g].prefix = pref || ''; if (g && numericId && !isNaN(numericId) && numericId>0) { window._editor.groupMeta[g].num = numericId; window._editor.groupMeta[g].base = window._editor.groupMeta[g].base || 'Table'; const key='kienen.tableCounter'; try{ const cur = parseInt(localStorage.getItem(key)||'0',10)||0; if (numericId > cur) localStorage.setItem(key, String(numericId)); }catch(e){} } }catch(e){}
+    try{ if (g && g.length>0) window._editor.groupMeta[g] = window._editor.groupMeta[g] || {}; window._editor.groupMeta[g].prefix = pref || ''; if (g && numericId && !isNaN(numericId) && numericId>0) { window._editor.groupMeta[g].num = numericId; window._editor.groupMeta[g].base = window._editor.groupMeta[g].base || 'Table'; try{ const cur = parseInt((window.venueCompat && typeof window.venueCompat.getItem === 'function' ? window.venueCompat.getItem('tableCounter') : (localStorage.getItem('venuegrid.tableCounter') || '0')) || '0',10)||0; if (numericId > cur) { if (window.venueCompat && typeof window.venueCompat.setItem === 'function') window.venueCompat.setItem('tableCounter', String(numericId)); else localStorage.setItem('venuegrid.tableCounter', String(numericId)); } }catch(e){} } }catch(e){}
     // no bounding-box preference persisted
     try{ window.clearPreview(); }catch(e){}
     try{ document.getElementById('groupEditorMsg').textContent = 'Applied.'; }catch(e){}

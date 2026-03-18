@@ -13,7 +13,7 @@ What it does:
 Usage (PowerShell):
 
 ```powershell
-cd C:\Users\wille\OneDrive\Documenten\Kien
+cd C:\Users\wille\OneDrive\Documenten\VenueGrid
 # stop any running server first
 Stop-Process -Name node -ErrorAction SilentlyContinue
 ./scripts/reset-db.ps1
